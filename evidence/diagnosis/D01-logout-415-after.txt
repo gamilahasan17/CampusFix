@@ -1,0 +1,28 @@
+# D-01 AFTER fix — captured 2026-12-17T14:46:01Z, Node v22.23.5
+# Fix: server/app.js applies the application/json check only when a body is present.
+$ curl -i -X POST http://localhost:3457/api/auth/logout -H "X-CSRF-Token: <token>" (session cookie sent, no body)
+HTTP/1.1 204 No Content
+Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Set-Cookie: campusfix_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0
+
+
+$ curl -i http://localhost:3457/api/auth/me (same cookie, after logout)
+HTTP/1.1 401 Unauthorized
+{"error":"Not signed in.","code":"AUTH_REQUIRED"}
+
+# Regression: a body that is not JSON is still refused
+HTTP/1.1 415 Unsupported Media Type
+{"error":"Send the body as application/json.","code":"UNSUPPORTED_MEDIA_TYPE"}
+
+# Server log:
+2026-12-17T14:46:01.612Z POST /api/auth/logout -> 204 (1.1 ms)
+2026-12-17T14:46:01.620Z GET /api/auth/me -> 401 (0.9 ms)
+2026-12-17T14:46:01.628Z POST /api/requests -> 415 (0.6 ms)
+
+# Full suite after fix:
+# tests 36
+# pass 36
+# fail 0

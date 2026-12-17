@@ -1,0 +1,15 @@
+# CampusFix HTTP evidence — 2026-12-17T14:53:27.766Z — http://localhost:3000
+# Database: data/campusfix.db
+
+
+## J2 valid submission (B1: client also sends status "Resolved")
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Resolved"}
+< HTTP 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/requests/9
+< {"id":9,"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Pending","createdAt":"2026-12-17T14:53:27.768Z","updatedAt":"2026-12-17T14:53:27.768Z"}
+# Row count before: 8, after: 9
+# Stored row: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Pending"}
+# Result: 201 Created AND the stored status is Pending, so the client-supplied status was ignored.

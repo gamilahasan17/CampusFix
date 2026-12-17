@@ -1,0 +1,26 @@
+# D-02 further evidence — 2026-12-17T14:53:33Z — Chromium via Playwright, fresh database
+$ BASE=http://localhost:3458 node evidence/scripts/d02-duplicated-text-repro.mjs
+
+## Original test step: hash-only navigation
+navigate to: /#new-request
+E2 new document loaded: false (performance.timeOrigin 1797519213342.1 -> 1797519213342.1)
+E3 #name value before typing: "Keyboard Tester"
+   #name value after typing:  "Keyboard TesterKeyboard Tester"
+E1 payload sent by the browser: name = "Keyboard TesterKeyboard Tester"
+
+## Corrected test step: navigation with a query string (full reload)
+navigate to: /?fresh=1#new-request
+E2 new document loaded: true (performance.timeOrigin 1797519213620.4 -> 1797519213710.7)
+E3 #name value before typing: ""
+   #name value after typing:  "Keyboard Tester"
+E1 payload sent by the browser: name = "Keyboard Tester"
+
+# Stored rows, read directly from SQLite (npm run show-request -- 7 / -- 8):
+  id: 7,
+  requester_name: 'Keyboard TesterKeyboard Tester',
+  id: 8,
+  requester_name: 'Keyboard Tester',
+
+# Server log for the two POSTs:
+2026-12-17T14:53:33.622Z POST /api/requests -> 201 (9.5 ms)
+2026-12-17T14:53:33.895Z POST /api/requests -> 201 (4.9 ms)

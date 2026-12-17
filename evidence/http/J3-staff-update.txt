@@ -1,0 +1,86 @@
+# CampusFix HTTP evidence — 2026-12-17T14:53:27.793Z — http://localhost:3000
+# Database: data/campusfix.db
+
+# Stored row before: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Pending"}
+
+## B2 update without signing in
+> PATCH /api/requests/9
+> Content-Type: application/json
+> {"status":"In Progress"}
+< HTTP 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< {"error":"Sign in as maintenance staff first.","code":"AUTH_REQUIRED"}
+# Stored row after: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Pending"}
+
+## Sign-in with a wrong password
+> POST /api/auth/login
+> Content-Type: application/json
+> {"username":"maint.staff","password":"wrong-password"}
+< HTTP 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< {"error":"Invalid username or password.","code":"INVALID_CREDENTIALS"}
+
+## Sign-in as staff
+> POST /api/auth/login
+> Content-Type: application/json
+> {"username":"maint.staff","password":"<redacted>"}
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< set-cookie: campusfix_session=<redacted>; Path=/; HttpOnly; SameSite=Strict; Max-Age=7200
+< {"user":{"username":"maint.staff","role":"staff"},"csrfToken":"<redacted>"}
+# The response body includes the CSRF token; the client sends it back in X-CSRF-Token on every write.
+
+## B3 skip a step: Pending -> Resolved
+> PATCH /api/requests/9
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"Resolved"}
+< HTTP 409 Conflict
+< content-type: application/json; charset=utf-8
+< {"error":"That status change is not allowed. The workflow is Pending → In Progress → Resolved.","code":"INVALID_TRANSITION","currentStatus":"Pending"}
+# Stored row: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Pending"}
+
+## N5 status outside the workflow
+> PATCH /api/requests/9
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"Done"}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"status":"status must be one of: Pending, In Progress, Resolved"}}
+
+## J3 Pending -> In Progress
+> PATCH /api/requests/9
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"In Progress"}
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< {"id":9,"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"In Progress","createdAt":"2026-12-17T14:53:27.768Z","updatedAt":"2026-12-17T14:53:28.259Z"}
+# Stored row: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"In Progress"}
+
+## J3 In Progress -> Resolved
+> PATCH /api/requests/9
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"Resolved"}
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< {"id":9,"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Resolved","createdAt":"2026-12-17T14:53:27.768Z","updatedAt":"2026-12-17T14:53:28.262Z"}
+# Stored row: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Resolved"}
+
+## B3 backwards: Resolved -> Pending
+> PATCH /api/requests/9
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"Pending"}
+< HTTP 409 Conflict
+< content-type: application/json; charset=utf-8
+< {"error":"That status change is not allowed. The workflow is Pending → In Progress → Resolved.","code":"INVALID_TRANSITION","currentStatus":"Resolved"}
+# Stored row: {"id":9,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor.","status":"Resolved"}
+# status_history rows: [{"from_status":"Pending","to_status":"In Progress","changed_by":"maint.staff"},{"from_status":"In Progress","to_status":"Resolved","changed_by":"maint.staff"}]

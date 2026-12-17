@@ -1,0 +1,67 @@
+# R1 persistence across a normal restart — 2026-12-17T14:53:28Z, Node v22.23.5
+# Request #9 was created (J2) and moved to Resolved (J3) by http-evidence.mjs; request #7 by the keyboard-only browser run.
+
+## 1. Stored rows while the server is running
+$ npm run show-request -- 9
+Database: data/campusfix.db
+{
+  id: 9,
+  requester_name: 'Evidence Student',
+  email: 'evidence.student@msa.edu.eg',
+  location: 'Building E, Room 12',
+  category: 'plumbing',
+  description: 'The water cooler on the 2nd floor is leaking onto the corridor.',
+  status: 'Resolved',
+  created_at: '2026-12-17T14:53:27.768Z',
+  updated_at: '2026-12-17T14:53:28.262Z'
+}
+┌─────────┬───────────────┬───────────────┬───────────────┬────────────────────────────┐
+│ (index) │ from_status   │ to_status     │ changed_by    │ changed_at                 │
+├─────────┼───────────────┼───────────────┼───────────────┼────────────────────────────┤
+│ 0       │ 'Pending'     │ 'In Progress' │ 'maint.staff' │ '2026-12-17T14:53:28.259Z' │
+│ 1       │ 'In Progress' │ 'Resolved'    │ 'maint.staff' │ '2026-12-17T14:53:28.262Z' │
+└─────────┴───────────────┴───────────────┴───────────────┴────────────────────────────┘
+$ npm run show-request
+Database: data/campusfix.db
+┌─────────┬───────────────┬──────────┐
+│ (index) │ status        │ requests │
+├─────────┼───────────────┼──────────┤
+│ 0       │ 'In Progress' │ 1        │
+│ 1       │ 'Pending'     │ 5        │
+│ 2       │ 'Resolved'    │ 4        │
+└─────────┴───────────────┴──────────┘
+Total: 10
+# GET /api/requests -> 10 requests, sha256 0650eba0d14d4f7f
+
+## 2. Stop the server (Ctrl+C = SIGINT)
+CampusFix stopped.
+GET /api/requests -> 000
+# (000 = no server listening: the process really stopped)
+
+## 3. Start it again
+$ npm start
+CampusFix database: data/campusfix.db
+CampusFix running at http://localhost:3000
+
+## 4. Same rows after the restart
+$ npm run show-request -- 9
+Database: data/campusfix.db
+{
+  id: 9,
+  requester_name: 'Evidence Student',
+  email: 'evidence.student@msa.edu.eg',
+  location: 'Building E, Room 12',
+  category: 'plumbing',
+  description: 'The water cooler on the 2nd floor is leaking onto the corridor.',
+  status: 'Resolved',
+  created_at: '2026-12-17T14:53:27.768Z',
+  updated_at: '2026-12-17T14:53:28.262Z'
+}
+┌─────────┬───────────────┬───────────────┬───────────────┬────────────────────────────┐
+│ (index) │ from_status   │ to_status     │ changed_by    │ changed_at                 │
+├─────────┼───────────────┼───────────────┼───────────────┼────────────────────────────┤
+│ 0       │ 'Pending'     │ 'In Progress' │ 'maint.staff' │ '2026-12-17T14:53:28.259Z' │
+│ 1       │ 'In Progress' │ 'Resolved'    │ 'maint.staff' │ '2026-12-17T14:53:28.262Z' │
+└─────────┴───────────────┴───────────────┴───────────────┴────────────────────────────┘
+# GET /api/requests -> 10 requests, sha256 0650eba0d14d4f7f
+# RESULT: the API response before and after the restart is byte-for-byte identical; the sample data was not re-seeded.

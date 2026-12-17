@@ -1,0 +1,37 @@
+# Clean-run setup log — 2026-12-17T14:53:11Z
+# Fresh copy of the project WITHOUT node_modules/ or data/ (what a reviewer gets from git clone).
+# OS: Linux 6.18.44-fc-v2771. The same npm commands work on Windows and macOS.
+
+$ node -v
+v22.23.5
+$ npm -v
+10.9.9
+
+$ npm install
+added 65 packages, and audited 66 packages in 431ms
+31 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+
+$ npm run create-staff -- maint.staff        (password typed at the prompt; supplied via STAFF_PASSWORD for this automated log)
+Created staff account "maint.staff" in data/campusfix.db
+
+$ npm start
+CampusFix database: data/campusfix.db
+CampusFix running at http://localhost:3001
+
+$ open http://localhost:3001 (checked with HTTP requests):
+GET / -> 200 text/html; charset=utf-8
+GET /staff.html -> 200 text/html; charset=utf-8
+GET /api/requests -> 200 application/json; charset=utf-8
+
+$ npm run show-request
+Database: data/campusfix.db
+┌─────────┬───────────────┬──────────┐
+│ (index) │ status        │ requests │
+├─────────┼───────────────┼──────────┤
+│ 0       │ 'In Progress' │ 1        │
+│ 1       │ 'Pending'     │ 3        │
+│ 2       │ 'Resolved'    │ 2        │
+└─────────┴───────────────┴──────────┘
+Total: 6

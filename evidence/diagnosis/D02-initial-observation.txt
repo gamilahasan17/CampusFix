@@ -1,0 +1,12 @@
+# D-02 initial observation — 2026-12-17T14:47Z (first browser-check run, before the test script was corrected)
+# The keyboard-only J2 browser check reported PASS (201 Created, success message shown), but a follow-up read of
+# the stored request showed duplicated text in two fields.
+
+$ curl -s http://localhost:3000/api/requests/7
+{"id":7,"name":"Keyboard TesterKeyboard Tester","email":"keyboard.tester@msa.edu.eg","location":"Building D, Room 3","category":"internet","description":"Too shortKeyboard-only test: the basin drain in Room 3 is blocked.","status":"Resolved", ...}
+
+# Evidence available at this point:
+#   - HTTP: POST /api/requests -> 201 Created; later PATCHes -> 200
+#   - UI:   "Request #7 was submitted. Status: Pending."
+#   - DB:   the stored row above (name and description contain the intended text twice / with a prefix)
+# This evidence shows THAT wrong text was stored, but not WHERE it was introduced (see D02 analysis in the report).

@@ -1,0 +1,28 @@
+CampusFix browser checks — 2026-12-17T14:53:27.682Z — http://localhost:3000
+Browser: Chromium 158.0.8127.88 (Playwright, headless)
+
+GET /api/requests -> 200
+GET /api/requests -> 200
+GET /api/requests?status=Resolved -> 200
+GET /api/requests -> 200
+GET /api/requests?q=zzz-no-match -> 200
+GET /api/requests?q=wi-fi -> 200
+GET /api/requests/4 -> 200
+GET /api/requests -> 200
+GET /api/requests -> 200
+POST /api/requests -> 201
+GET /api/requests -> 200
+GET /api/requests -> 200
+POST /api/requests -> 201
+GET /api/requests -> 200
+GET /api/auth/me -> 401
+POST /api/auth/login -> 401
+POST /api/auth/login -> 200
+GET /api/requests -> 200
+PATCH /api/requests/7 -> 200
+GET /api/requests -> 200
+GET /api/auth/me -> 200
+GET /api/requests -> 200
+PATCH /api/requests/7 -> 200
+GET /api/requests -> 200
+POST /api/auth/logout -> 204

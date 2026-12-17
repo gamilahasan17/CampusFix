@@ -1,0 +1,45 @@
+CampusFix browser checks — 2026-12-17T14:53:27.682Z — http://localhost:3000
+Browser: Chromium 158.0.8127.88 (Playwright, headless)
+
+PASS  J1-a       Wide (1280px): list shows every stored request
+            6 cards / 6 from API
+PASS  C2         Wide layout uses a 3-column card grid
+            3 columns
+PASS  J1-b       Status filter shows only Resolved requests
+            2 shown
+PASS  J1-c       Search with no match shows an explicit empty-state message
+            No requests match your search or filters.
+PASS  J1-d       Search "wi-fi" finds the matching request
+            #4 — Internet problem
+PASS  J1-e       Show details opens the panel with status history (Enter key)
+PASS  A1         axe audit: student page (wide, details open)
+            0 violations, 44 rules passed
+PASS  C1         Narrow (375px): no horizontal overflow
+            overflow 0px
+PASS  C1-b       Narrow layout uses a single column
+            1 column(s)
+PASS  K1         First Tab reaches the skip link; focus order follows the page
+            a "Skip to main content" | a "CampusFix" | a "Browse requests" | a "Report a fault" | a "Staff sign-in" | input#search "Search"
+PASS  K2         Focused control shows a visible outline
+            outline-style: solid
+PASS  J2-neg-UI  Browser blocks a 9-character description (no POST sent)
+PASS  J2-UI      Keyboard-only submission: 201, success message, new card with Pending
+            category chosen with arrows: plumbing; message: Request #7 was submitted. Status: Pending.
+PASS  A2         axe audit: student page (narrow, after submit)
+            0 violations, 44 rules passed
+PASS  S4-UI      Stored HTML is displayed as text: no element created, no script run
+            elements injected: 0; dialogs: 0
+PASS  A3         axe audit: staff sign-in page
+            0 violations, 41 rules passed
+PASS  S5-UI      Wrong password shows a generic error and no dashboard
+            Invalid username or password.
+PASS  J3-a       Staff "Start work" (Space key): PATCH 200, badge In Progress
+PASS  J3-b       Status is still In Progress after reload (read back from server)
+PASS  J3-c       Staff "Mark resolved" (Enter key): PATCH 200, Resolved is final (no further action)
+PASS  A4         axe audit: staff dashboard
+            0 violations, 46 rules passed
+PASS  J3-d       Sign out returns to the sign-in form
+PASS  C3         No JavaScript errors or CSP violations during the run
+            0 problems; 2 expected 401 resource messages (signed-out /api/auth/me and wrong-password test)
+
+23 passed, 0 failed

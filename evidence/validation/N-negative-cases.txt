@@ -1,0 +1,100 @@
+# CampusFix HTTP evidence — 2026-12-17T14:53:27.770Z — http://localhost:3000
+# Database: data/campusfix.db
+
+# Every request below bypasses the browser form. The server must reject it and store nothing.
+
+## N1 description of 19 characters
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"Light is broken now"}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"description":"Description must be at least 20 characters (currently 19)."}}
+# Row count before: 9, after: 9
+
+## N2 missing name and empty location
+> POST /api/requests
+> Content-Type: application/json
+> {"email":"evidence.student@msa.edu.eg","location":"","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor."}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"name":"Name is required.","location":"Location is required."}}
+# Row count before: 9, after: 9
+
+## N3 invalid email
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"not-an-email","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor."}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"email":"Enter a valid email address."}}
+# Row count before: 9, after: 9
+
+## N3 non-university email
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"student@gmail.com","location":"Building E, Room 12","category":"plumbing","description":"The water cooler on the 2nd floor is leaking onto the corridor."}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"email":"Use your university email ending in @msa.edu.eg."}}
+# Row count before: 9, after: 9
+
+## N2 unknown category
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"roof","description":"The water cooler on the 2nd floor is leaking onto the corridor."}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"category":"Choose one of the listed categories."}}
+# Row count before: 9, after: 9
+
+## N8 description of only spaces
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"                              "}
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"description":"Description is required."}}
+# Row count before: 9, after: 9
+
+## N4 malformed JSON
+> POST /api/requests
+> Content-Type: application/json
+> {"name": "broken
+< HTTP 400 Bad Request
+< content-type: application/json; charset=utf-8
+< {"error":"Invalid JSON body.","code":"INVALID_JSON"}
+# Row count before: 9, after: 9
+
+## N9 form-encoded body (wrong media type)
+> POST /api/requests
+> Content-Type: application/x-www-form-urlencoded
+> name=x&email=y
+< HTTP 415 Unsupported Media Type
+< content-type: application/json; charset=utf-8
+< {"error":"Send the body as application/json.","code":"UNSUPPORTED_MEDIA_TYPE"}
+# Row count before: 9, after: 9
+
+## N6 unknown id
+> GET /api/requests/999999
+< HTTP 404 Not Found
+< content-type: application/json; charset=utf-8
+< {"error":"Request not found.","code":"NOT_FOUND"}
+
+## N6 non-numeric id
+> GET /api/requests/abc
+< HTTP 400 Bad Request
+< content-type: application/json; charset=utf-8
+< {"error":"Request id must be a positive whole number.","code":"INVALID_ID"}
+
+## N7 unknown API route
+> GET /api/does-not-exist
+< HTTP 404 Not Found
+< content-type: application/json; charset=utf-8
+< {"error":"No such API route.","code":"ROUTE_NOT_FOUND"}
+
+## N9 invalid filter value
+> GET /api/requests?status=Closed
+< HTTP 422 Unprocessable Entity
+< content-type: application/json; charset=utf-8
+< {"error":"Some fields are not valid.","code":"INVALID_INPUT","fields":{"status":"status must be one of: Pending, In Progress, Resolved"}}

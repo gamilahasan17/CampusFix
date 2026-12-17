@@ -1,0 +1,108 @@
+# CampusFix HTTP evidence — 2026-12-17T14:53:28.265Z — http://localhost:3000
+# Database: data/campusfix.db
+
+
+## Create a request to test against
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"Security test target: the fire door does not close by itself."}
+< HTTP 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/requests/10
+< {"id":10,"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"Security test target: the fire door does not close by itself.","status":"Pending","createdAt":"2026-12-17T14:53:28.266Z","updatedAt":"2026-12-17T14:53:28.266Z"}
+
+## S1 staff cookie but NO CSRF token
+> PATCH /api/requests/10
+> Cookie: campusfix_session=<redacted>
+> Content-Type: application/json
+> {"status":"In Progress"}
+< HTTP 403 Forbidden
+< content-type: application/json; charset=utf-8
+< {"error":"Missing or invalid CSRF token.","code":"CSRF_DENIED"}
+
+## S1 valid session + token but foreign Origin
+> PATCH /api/requests/10
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Origin: http://evil.example
+> Content-Type: application/json
+> {"status":"In Progress"}
+< HTTP 403 Forbidden
+< content-type: application/json; charset=utf-8
+< {"error":"Cross-origin request refused.","code":"ORIGIN_DENIED"}
+# Stored row after both attempts: {"id":10,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"Security test target: the fire door does not close by itself.","status":"Pending"}
+
+## S2 staff role tries to DELETE
+> DELETE /api/requests/10
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+< HTTP 403 Forbidden
+< content-type: application/json; charset=utf-8
+< {"error":"Your role is not allowed to do this.","code":"FORBIDDEN"}
+# Stored row: {"id":10,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"Security test target: the fire door does not close by itself.","status":"Pending"}
+
+## Admin DELETE (allowed)
+> DELETE /api/requests/10
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+< HTTP 204 No Content
+# Stored row: (no row)
+
+## S3 SQL-like text in the description
+> POST /api/requests
+> Content-Type: application/json
+> {"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"O'Brien'); DROP TABLE requests; -- the projector is broken"}
+< HTTP 201 Created
+< content-type: application/json; charset=utf-8
+< location: /api/requests/11
+< {"id":11,"name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"O'Brien'); DROP TABLE requests; -- the projector is broken","status":"Pending","createdAt":"2026-12-17T14:53:28.503Z","updatedAt":"2026-12-17T14:53:28.503Z"}
+# Stored row: {"id":11,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"O'Brien'); DROP TABLE requests; -- the projector is broken","status":"Pending"}
+# requests table still has 10 rows
+
+## S5 how staff passwords are stored (hash prefix only)
+# {"username":"maint.staff","role":"staff","salt_hex_chars":32,"hash_prefix":"1a9b3d699efd","hash_hex_chars":64}
+# {"username":"facilities.admin","role":"admin","salt_hex_chars":32,"hash_prefix":"f4285c620089","hash_hex_chars":64}
+
+## S7 security headers on the home page
+> GET /
+< HTTP 200 OK
+< content-type: text/html; charset=utf-8
+< <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusFix — University Maintenance Requests</title>
+  <meta name="description" content="Report and track university maintenance requests.">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <p class="brand"><a href="/">CampusFix</a></p>
+      <nav aria-labe… (5242 bytes)
+< content-security-policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+< x-content-type-options: nosniff
+< x-frame-options: DENY
+< x-powered-by: (absent)
+
+## S6 sign out
+> POST /api/auth/logout
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+< HTTP 204 No Content
+< set-cookie: campusfix_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0
+
+## S6 old session after sign-out
+> PATCH /api/requests/11
+> Cookie: campusfix_session=<redacted>
+> X-CSRF-Token: <csrf token>
+> Content-Type: application/json
+> {"status":"In Progress"}
+< HTTP 401 Unauthorized
+< content-type: application/json; charset=utf-8
+< {"error":"Sign in as maintenance staff first.","code":"AUTH_REQUIRED"}
+# Stored row: {"id":11,"requester_name":"Evidence Student","email":"evidence.student@msa.edu.eg","location":"Building E, Room 12","category":"plumbing","description":"O'Brien'); DROP TABLE requests; -- the projector is broken","status":"Pending"}

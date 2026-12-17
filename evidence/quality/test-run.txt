@@ -1,0 +1,44 @@
+# npm test — 2026-12-17T14:53:14Z — Node v22.23.5
+ok 1 - P1 GET /api/requests returns 200 and every stored row
+ok 2 - P2 filter by status returns only rows with that stored status
+ok 3 - P3 search and category filter combine
+ok 4 - P4 GET /api/requests/:id returns one request with its status history
+ok 5 - P5 valid POST returns 201 + Location and stores exactly one Pending row
+ok 6 - P6 staff moves Pending -> In Progress -> Resolved; DB and history agree
+ok 7 - P7 admin DELETE returns 204 and removes the row and its history
+ok 8 - N1 description of 19 characters -> 422, no row stored
+ok 9 - N2 missing name, location and category -> 422, no row stored
+ok 10 - N3 invalid email and non-university email -> 422, no row stored
+ok 11 - N4 malformed JSON -> 400 controlled error without stack trace
+ok 12 - N5 status value outside the workflow -> 422, row unchanged
+ok 13 - N6 unknown id -> 404; non-numeric id -> 400
+ok 14 - N7 unknown API route -> 404 JSON; unknown page -> 404 text
+ok 15 - N8 description of only spaces -> 422 (checked after trimming)
+ok 16 - N9 invalid filter value -> 422; wrong content type -> 415; body over 10 KB -> 413
+ok 17 - B1 client-supplied status is ignored: new request is stored as Pending
+ok 18 - B2 status cannot change without a staff session (401), row unchanged
+ok 19 - B3 workflow order enforced: skip and backwards moves -> 409, row unchanged
+ok 20 - S1 missing CSRF token or foreign Origin -> 403 and no change
+ok 21 - S2 staff role cannot delete (403); row still stored
+ok 22 - S3 SQL-like input is stored as literal text; table intact
+ok 23 - S4 HTML in input is stored and returned unchanged as JSON text (rendered later with textContent)
+ok 24 - S5 passwords stored only as salted scrypt hashes; wrong password -> generic 401
+ok 25 - S6 session cookie is HttpOnly + SameSite=Strict; logout revokes the session
+ok 26 - S7 security headers are present on every response
+ok 27 - S8 login budget: 6th failed attempt for one username -> 429
+ok 28 - R1 created and updated data survives a server restart; seed does not re-run
+ok 29 - U1 valid request has no errors
+ok 30 - U2 description boundary: 19 characters rejected, 20 accepted
+ok 31 - U3 description is measured after trimming spaces
+ok 32 - U4 email must be valid and end in @msa.edu.eg
+ok 33 - U5 category must be one of the four approved categories
+ok 34 - U6 non-string values are rejected, not coerced
+ok 35 - U7 workflow allows only Pending -> In Progress -> Resolved
+ok 36 - U8 normalizeRequest trims text and lower-cases the email
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 4975.823058

@@ -1,0 +1,41 @@
+# D-01 BEFORE fix — captured 2026-12-17T14:45:37Z, Node v22.23.5
+# Command: npm test (failing subtest only)
+not ok 25 - S6 session cookie is HttpOnly + SameSite=Strict; logout revokes the session
+  ---
+  duration_ms: 451.15093
+  type: 'test'
+  location: 'tests/api.test.js:237:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    415 !== 204
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 204
+  actual: 415
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://tests/api.test.js:244:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S7 security headers are present on every response
+
+# Reproduction with the real server:
+$ curl -i -X POST http://localhost:3457/api/auth/logout -H "X-CSRF-Token: <token>" (session cookie sent, no body)
+HTTP/1.1 415 Unsupported Media Type
+Content-Security-Policy: default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Frame-Options: DENY
+Content-Type: application/json; charset=utf-8
+Content-Length: 78
+
+{"error":"Send the body as application/json.","code":"UNSUPPORTED_MEDIA_TYPE"}
+
+
+# Server log:
+2026-12-17T14:45:44.938Z POST /api/auth/logout -> 415 (1.0 ms)

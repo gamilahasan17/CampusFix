@@ -1,0 +1,29 @@
+# CampusFix HTTP evidence — 2026-12-17T14:53:27.719Z — http://localhost:3000
+# Database: data/campusfix.db
+
+
+## J1 list all requests
+> GET /api/requests
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< [{"id":8,"name":"XSS Check","email":"xss.check@msa.edu.eg","location":"Room <script>1</script>","category":"furniture","description":"<img src=x onerror=alert(\"xss\")> <b>bold?</b> The desk drawer is jammed shut.","status":"Pending","createdAt":"2026-12-17T14:53:25.458Z","updatedAt":"2026-12-17T14:53:25.458Z"},{"id":7,"name":"Keyboard Tester","email":"keyboard.tester@msa.edu.eg","location":"Building D, Room 3","category":"plumbing","description":"Keyboard-only test: the basin drain in Room 3 is blocked.","status":"Resolved","createdAt":"2026-12-17T14:53:24.875Z","updatedAt":"2026-12-17T14:53:… (2427 bytes)
+# Stored rows in SQLite: 8 — API returned 8
+
+## J1 filter by status
+> GET /api/requests?status=In%20Progress
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< [{"id":2,"name":"Omar Khaled","email":"omar.khaled@msa.edu.eg","location":"Library, ground floor","category":"electrical","description":"The ceiling lights above the study tables keep flickering all afternoon.","status":"In Progress","createdAt":"2026-12-17T14:53:20.576Z","updatedAt":"2026-12-17T14:53:20.576Z"}]
+# Stored rows with status 'In Progress': 1 — API returned 1
+
+## J1 search + category filter
+> GET /api/requests?q=library&category=electrical
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< [{"id":2,"name":"Omar Khaled","email":"omar.khaled@msa.edu.eg","location":"Library, ground floor","category":"electrical","description":"The ceiling lights above the study tables keep flickering all afternoon.","status":"In Progress","createdAt":"2026-12-17T14:53:20.576Z","updatedAt":"2026-12-17T14:53:20.576Z"}]
+
+## J1 inspect one request (with status history)
+> GET /api/requests/4
+< HTTP 200 OK
+< content-type: application/json; charset=utf-8
+< {"id":4,"name":"Youssef Ali","email":"youssef.ali@msa.edu.eg","location":"Engineering Lab 3","category":"internet","description":"Wi-Fi drops every few minutes, so the lab computers cannot reach Moodle.","status":"Resolved","createdAt":"2026-12-17T14:53:20.576Z","updatedAt":"2026-12-17T14:53:20.576Z","history":[{"from":"Pending","to":"In Progress","changedBy":"seed","changedAt":"2026-12-17T14:53:20.576Z"},{"from":"In Progress","to":"Resolved","changedBy":"seed","changedAt":"2026-12-17T14:53:20.576Z"}]}
