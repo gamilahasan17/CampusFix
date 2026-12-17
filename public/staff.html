@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Dashboard — CampusFix</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/staff.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <p class="brand"><a href="/">CampusFix</a></p>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="/#requests">Browse requests</a></li>
+          <li><a href="/#new-request">Report a fault</a></li>
+          <li><a href="/staff.html" aria-current="page">Staff sign-in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <h1>Maintenance Staff Dashboard</h1>
+
+    <section id="signin" aria-labelledby="signin-heading" class="panel narrow" hidden>
+      <h2 id="signin-heading">Staff sign-in</h2>
+      <p>Only authorized maintenance staff can change the status of a request.</p>
+      <form id="login-form" class="stack">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required maxlength="40" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required maxlength="200" autocomplete="current-password">
+        </div>
+        <button type="submit" class="button">Sign in</button>
+        <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" aria-labelledby="dashboard-heading" hidden>
+      <div class="dashboard-bar">
+        <h2 id="dashboard-heading" tabindex="-1">Review requests</h2>
+        <p class="signed-in">Signed in as <strong id="who"></strong> (<span id="role"></span>)</p>
+        <button id="logout" type="button" class="button secondary">Sign out</button>
+      </div>
+
+      <form id="staff-filters" class="filters" role="search" aria-label="Filter requests by status">
+        <div class="field">
+          <label for="staff-search">Search</label>
+          <input id="staff-search" name="q" type="search" maxlength="100" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="staff-status">Status</label>
+          <select id="staff-status" name="status">
+            <option value="">All statuses</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="button">Search</button>
+        </div>
+      </form>
+
+      <p id="staff-message" class="form-message" role="status" aria-live="polite"></p>
+      <p id="staff-count" class="result-count"></p>
+      <ul id="staff-list" class="card-grid" aria-labelledby="dashboard-heading"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>CampusFix — CSE362c / CSE5531 Web Programming project, MSA University, Fall 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>
