@@ -1,0 +1,21 @@
+{
+  "name": "campusfix",
+  "version": "1.0.0",
+  "description": "CampusFix - University Maintenance Request ServiceHub (CSE362c / CSE5531, Fall 2026)",
+  "type": "module",
+  "private": true,
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "create-staff": "node --disable-warning=ExperimentalWarning scripts/create-staff.js",
+    "show-request": "node --disable-warning=ExperimentalWarning scripts/show-request.js",
+    "reset-db": "node scripts/reset-db.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"tests/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
